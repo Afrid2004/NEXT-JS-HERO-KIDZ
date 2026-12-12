@@ -13,7 +13,7 @@ const CartPage = async () => {
   }));
   return (
     <div>
-      <div className="py-10">
+      <div className="py-10 container">
         <h1 className="mb-5 font-bold text-3xl text-secondary">My Cart</h1>
         {cartItems.length > 0 ? (
           <CartComponent cartItems={cartItems}></CartComponent>

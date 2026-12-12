@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
           <header>
             <Navbar></Navbar>
           </header>
-          <main className="container">{children}</main>
+          <main>{children}</main>
           <footer>
             <Footer></Footer>
           </footer>

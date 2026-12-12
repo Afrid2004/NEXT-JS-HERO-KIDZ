@@ -13,7 +13,7 @@ const OrdersPage = async () => {
   }));
 
   return (
-    <div className="py-10">
+    <div className="py-10 container">
       <h1 className="text-3xl font-bold text-secondary mb-8">My Orders</h1>
 
       {orderItems.length === 0 ? (

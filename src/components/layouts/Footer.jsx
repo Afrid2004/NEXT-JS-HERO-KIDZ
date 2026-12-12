@@ -1,8 +1,14 @@
+"use client";
 import React from "react";
 import Logo from "./Logo";
 import { IoLogoGithub } from "react-icons/io";
+import { usePathname } from "next/navigation";
 
 const Footer = () => {
+  const pathname = usePathname();
+  if (pathname.startsWith("/dashboard")) {
+    return <></>;
+  }
   return (
     <div className="bg-neutral">
       <div className="py-2 container">

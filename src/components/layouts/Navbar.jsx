@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 import Logo from "./Logo";
 import NavLink from "./NavLink";
@@ -5,6 +6,7 @@ import Link from "next/link";
 import { MdLogin } from "react-icons/md";
 import { AiOutlineShoppingCart } from "react-icons/ai";
 import AuthButton from "../Auth/AuthButton";
+import { usePathname } from "next/navigation";
 
 const Navbar = () => {
   const menuLinks = (
@@ -26,6 +28,10 @@ const Navbar = () => {
       </li>
     </>
   );
+  const pathname = usePathname();
+  if (pathname.startsWith("/dashboard")) {
+    return <></>;
+  }
   return (
     <div className="border-b border-gray-200">
       <div className="py-2 container">

@@ -2,7 +2,7 @@ import CartCardSkeleton from "@/components/Skeletons/CartCardSkeleton";
 
 const Loading = () => {
   return (
-    <div className="py-10">
+    <div className="py-10 container">
       <div className="h-10 w-40 bg-base-300 rounded animate-pulse mb-6"></div>
 
       <div className="grid grid-cols-12 gap-8">

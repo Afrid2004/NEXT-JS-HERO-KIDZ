@@ -10,7 +10,7 @@ const CheckOutPage = async () => {
   }));
   return (
     <div>
-      <div className="py-10">
+      <div className="py-10 container">
         <div className="mb-5">
           <h1 className="text-4xl font-bold text-secondary">Checkout</h1>
           <p className="text-base-content/60 mt-2">

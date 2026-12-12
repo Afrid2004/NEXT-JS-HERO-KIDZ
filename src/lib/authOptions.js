@@ -48,6 +48,8 @@ export const authOptions = {
         session.email = token?.email;
         session.provider = token?.provider;
         session.id = token.id;
+        session.user.role = token?.role;
+        session.user.id = token?.id;
       }
       return session;
     },
