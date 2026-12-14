@@ -7,6 +7,7 @@ export const collections = {
   USERS: "users",
   CARTS: "carts",
   ORDERS: "orders",
+  BLOGS: "blogs",
 };
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version

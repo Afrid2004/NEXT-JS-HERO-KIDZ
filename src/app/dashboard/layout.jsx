@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }) {
 
         {/* Scrollable Page Content */}
         <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full pl-64">{children}</div>
+          <div className="mx-auto w-full lg:pl-64">{children}</div>
         </main>
       </div>
     </div>
