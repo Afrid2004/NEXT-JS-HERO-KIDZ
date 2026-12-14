@@ -6,6 +6,7 @@ import { clearCart, getCartByUserId } from "./Cart";
 import { collections, dbConnect } from "@/lib/dbConnect";
 import { ObjectId } from "mongodb";
 import { sendOrderMail } from "@/lib/sendOrderMail";
+import { sendAdminOrderMail } from "@/lib/sendAdminOrderMail";
 
 const ORDER_STATUSES = [
   "pending",
@@ -62,7 +63,20 @@ export const createOrder = async (payloadData) => {
 
     if (result.insertedId) {
       await clearCart();
-      await sendOrderMail(newOrderData);
+
+      // Customer Confirmation Email
+      try {
+        await sendOrderMail(newOrderData);
+      } catch (error) {
+        console.error("Customer Order Email Error:", error);
+      }
+
+      // Admin and Super Admin Notification
+      try {
+        await sendAdminOrderMail(newOrderData);
+      } catch (error) {
+        console.error("Admin Order Email Error:", error);
+      }
     }
 
     return { success: Boolean(result.insertedId) };

@@ -1,9 +1,17 @@
 "use client";
+
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useState } from "react";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import {
+  FaEye,
+  FaEyeSlash,
+  FaUserShield,
+  FaUserCog,
+  FaUser,
+} from "react-icons/fa";
+import { FiMail, FiLock, FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import GoogleButton from "./GoogleButton";
 
 const LoginForm = () => {
@@ -13,10 +21,42 @@ const LoginForm = () => {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [err, setErr] = useState("");
+
   const [user, setUser] = useState({
     email: "",
     password: "",
   });
+
+  // Fast Login Accounts
+  const demoAccounts = [
+    {
+      title: "Admin",
+      email: "admin@herokidz.com",
+      password: "12345678",
+      icon: FaUserCog,
+    },
+    {
+      title: "Super Admin",
+      email: "superadmin@herokidz.com",
+      password: "12345678",
+      icon: FaUserShield,
+    },
+    {
+      title: "User",
+      email: "user@herokidz.com",
+      password: "12345678",
+      icon: FaUser,
+    },
+  ];
+
+  const handleDemoLogin = (account) => {
+    setUser({
+      email: account.email,
+      password: account.password,
+    });
+    setErr("");
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setUser((prev) => ({
@@ -28,25 +68,29 @@ const LoginForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErr("");
+
     const { email, password } = user;
+
     if (!email.trim() || !password.trim()) {
       setErr("All Fields are required");
       return;
     }
+
     setLoading(true);
+
     try {
-      // next auth signin
       const res = await signIn("credentials", {
         email: user.email,
         password: user.password,
         redirect: false,
         callbackUrl: params.get("callbackUrl") || "/",
       });
+
       if (res?.error) {
         setErr("Invalid email or password");
         return;
       }
-      // login success
+
       router.push(callback);
     } catch (error) {
       setErr("Something went wrong");
@@ -54,94 +98,184 @@ const LoginForm = () => {
       setLoading(false);
     }
   };
+
   return (
-    <div>
-      <div className="max-w-md w-full mx-auto">
-        <div className="bg-base-100 rounded-3xl shadow-xl border border-base-300 p-8">
-          <form onSubmit={handleSubmit}>
-            <h2 className="text-3xl font-bold text-secondary">
-              Login to your account
-            </h2>
+    <div className="w-full">
+      <div className="mx-auto w-full max-w-md">
+        <div className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-xl">
+          {/* Top Header */}
+          <div className="px-6 pt-8 sm:px-8">
+            <div className="mb-5">
+              <p className="text-xs font-bold uppercase tracking-[2px] text-primary">
+                Welcome Back
+              </p>
+
+              <h2 className="mt-2 text-3xl font-extrabold text-secondary">
+                Login to your account
+              </h2>
+
+              <p className="mt-2 text-sm text-base-content/60">
+                Enter your details to access your account.
+              </p>
+            </div>
+
+            {/* Compact Fast Login */}
+            <div className="rounded-xl border border-base-300 bg-base-200/40 p-2.5">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/60">
+                  Quick Demo Login
+                </p>
+
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">
+                  DEMO
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {demoAccounts.map((account) => {
+                  const Icon = account.icon;
+                  const isSelected = user.email === account.email;
+
+                  return (
+                    <button
+                      key={account.email}
+                      type="button"
+                      onClick={() => handleDemoLogin(account)}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-1.5 py-2 transition duration-200 ${
+                        isSelected
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-base-300 bg-base-100 text-base-content/70 hover:border-primary/50 hover:text-primary"
+                      }`}
+                    >
+                      <Icon size={13} />
+
+                      <span className="text-[10px] font-bold sm:text-xs">
+                        {account.title}
+                      </span>
+
+                      {isSelected && (
+                        <FiCheckCircle size={12} className="shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Login Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="px-6 pb-6 pt-5 sm:px-8 sm:pb-8"
+          >
             {err && (
-              <div className="bg-red-500/10 text-red-400 text-center px-4 py-2 rounded-2xl my-3">
-                <span>{err}</span>
+              <div className="mb-4 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-center text-sm text-red-500">
+                {err}
               </div>
             )}
 
             {/* Email */}
-            <div className="mt-6">
-              <label className="font-semibold mb-2 block">Email</label>
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-secondary">
+                Email Address
+              </label>
 
-              <div className="relative">
+              <div className="relative flex items-center">
+                <FiMail
+                  size={18}
+                  className="pointer-events-none absolute left-4 z-10 shrink-0 text-base-content/40"
+                />
+
                 <input
                   type="email"
                   name="email"
+                  value={user.email}
                   onChange={handleChange}
                   placeholder="Enter your email"
-                  className="input input-bordered w-full px-4 rounded-xl"
+                  className="input input-bordered h-12 w-full rounded-xl pl-11 pr-4 text-sm outline-none focus:border-primary focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Password */}
             <div className="mt-5">
-              <label className="font-semibold mb-2 block">Password</label>
+              <label className="mb-2 block text-sm font-semibold text-secondary">
+                Password
+              </label>
 
-              <div className="relative">
+              <div className="relative flex items-center">
+                <FiLock
+                  size={18}
+                  className="pointer-events-none absolute left-4 z-10 shrink-0 text-base-content/40"
+                />
+
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
+                  value={user.password}
                   onChange={handleChange}
                   placeholder="Enter your password"
-                  className="input input-bordered w-full px-4 rounded-xl"
+                  className="input input-bordered h-12 w-full rounded-xl pl-11 pr-12 text-sm outline-none focus:border-primary focus:outline-none"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2"
+                  className="absolute right-4 z-10 text-base-content/50 transition hover:text-primary"
                 >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  {showPassword ? (
+                    <FaEyeSlash size={17} />
+                  ) : (
+                    <FaEye size={17} />
+                  )}
                 </button>
               </div>
             </div>
 
-            {/* Forget Password */}
-            <div className="flex justify-end mt-3">
-              <button className="text-sm text-primary font-semibold">
-                Forgot Password?
-              </button>
-            </div>
-
             {/* Login Button */}
             <button
+              type="submit"
               disabled={loading}
-              className="btn btn-primary w-full rounded-xl mt-6"
+              className="btn btn-primary mt-7 h-12 min-h-12 w-full rounded-xl text-sm font-bold shadow-sm transition hover:shadow-md"
             >
-              {loading && (
-                <span className="loading loading-spinner loading-sm"></span>
+              {loading ? (
+                <>
+                  <span className="loading loading-spinner loading-sm"></span>
+                  Logging in...
+                </>
+              ) : (
+                <>
+                  Login to Account
+                  <FiArrowRight size={18} />
+                </>
               )}
-
-              {loading ? "Logging in..." : "Login"}
             </button>
           </form>
 
           {/* Divider */}
-          <div className="divider my-6">OR</div>
+          <div className="px-6 sm:px-8">
+            <div className="divider my-0 text-xs text-base-content/40">
+              OR CONTINUE WITH
+            </div>
+          </div>
 
           {/* Google Login */}
-          <GoogleButton></GoogleButton>
+          <div className="px-6 pt-5 sm:px-8">
+            <GoogleButton />
+          </div>
 
           {/* Register */}
-          <p className="text-center mt-6">
-            Don't have an account?
-            <Link
-              href={`/register?callbackUrl=${callback}`}
-              className="text-primary hover:underline font-bold ml-2"
-            >
-              Register
-            </Link>
-          </p>
+          <div className="px-6 pb-7 pt-6 text-center sm:px-8">
+            <p className="text-sm text-base-content/60">
+              Don't have an account?
+              <Link
+                href={`/register?callbackUrl=${callback}`}
+                className="ml-2 font-bold text-primary transition hover:underline"
+              >
+                Register Now
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

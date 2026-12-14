@@ -19,7 +19,7 @@ const ProductCard = ({ product }) => {
           unoptimized
           width={500}
           height={500}
-          className="h-full rounded-xl w-full object-contain transition-transform duration-500 group-hover:scale-105"
+          className="h-full rounded-xl w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
         {discount > 0 && (

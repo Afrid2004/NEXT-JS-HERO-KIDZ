@@ -7,12 +7,10 @@ import { ObjectId } from "mongodb";
 export const getAllBlogs = async () => {
   try {
     const blogCollection = await dbConnect(collections.BLOGS);
-
     const blogs = await blogCollection
       .find({})
       .sort({ createdAt: -1 })
       .toArray();
-
     return blogs.map((blog) => ({
       ...blog,
       _id: blog._id.toString(),
@@ -20,6 +18,34 @@ export const getAllBlogs = async () => {
   } catch (error) {
     console.error("Get Blogs Error:", error);
     return [];
+  }
+};
+
+// Get Latest 3 Blogs
+export const getLatestBlogs = async () => {
+  try {
+    const blogCollection = await dbConnect(collections.BLOGS);
+
+    const [blogs, totalBlogs] = await Promise.all([
+      blogCollection.find({}).sort({ createdAt: -1 }).limit(3).toArray(),
+
+      blogCollection.countDocuments(),
+    ]);
+
+    return {
+      blogs: blogs.map((blog) => ({
+        ...blog,
+        _id: blog._id.toString(),
+      })),
+      totalBlogs,
+    };
+  } catch (error) {
+    console.error("Get Latest Blogs Error:", error);
+
+    return {
+      blogs: [],
+      totalBlogs: 0,
+    };
   }
 };
 
