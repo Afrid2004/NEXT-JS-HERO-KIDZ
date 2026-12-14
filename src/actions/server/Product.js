@@ -31,6 +31,22 @@ export const getActiveProducts = async () => {
   }));
 };
 
+// Get latest 8 active products
+export const getLatestActiveProducts = async () => {
+  const productCollection = await dbConnect(collections.PRODUCTS);
+
+  const products = await productCollection
+    .find({ isActive: { $ne: false } })
+    .sort({ createdAt: -1 })
+    .limit(8)
+    .toArray();
+
+  return products.map((product) => ({
+    ...product,
+    _id: product._id.toString(),
+  }));
+};
+
 // get single product
 export const getSingleProduct = async (id) => {
   if (!id || id.length !== 24 || !ObjectId.isValid(id)) {
