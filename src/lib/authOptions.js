@@ -4,6 +4,10 @@ import GoogleProvider from "next-auth/providers/google";
 import { collections, dbConnect } from "./dbConnect";
 
 export const authOptions = {
+  session: {
+    strategy: "jwt",
+  },
+
   // Configure one or more authentication providers
   providers: [
     CredentialsProvider({
@@ -17,14 +21,17 @@ export const authOptions = {
         return user;
       },
     }),
+
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
   ],
+
   callbacks: {
     async signIn({ user, account }) {
       const userCollection = await dbConnect(collections.USERS);
+
       const isExistUser = await userCollection.findOne({
         email: user.email,
         provider: account.provider,
@@ -36,6 +43,8 @@ export const authOptions = {
         );
       }
 
+      const currentDate = new Date();
+
       const newUser = {
         provider: account.provider,
         name: user.name,
@@ -44,10 +53,12 @@ export const authOptions = {
         role: "user",
         isActive: true,
         isSuspended: false,
-        createdAt: new Date(),
+        createdAt: currentDate,
+        updatedAt: currentDate,
       };
 
       const result = await userCollection.insertOne(newUser);
+
       return result.acknowledged;
     },
 
@@ -57,31 +68,37 @@ export const authOptions = {
         session.email = token?.email;
         session.provider = token?.provider;
         session.id = token.id;
+
         session.user.role = token?.role;
         session.user.id = token?.id;
         session.user.image = token?.image || "";
+
         session.isActive = token?.isActive;
         session.isSuspended = token?.isSuspended;
       }
+
       return session;
     },
 
     async jwt({ token, user, account, profile, isNewUser }) {
       if (user) {
-        if (account.provider === "google") {
+        if (account?.provider === "google") {
           const userCollection = await dbConnect(collections.USERS);
+
           const dbuser = await userCollection.findOne({
             email: user.email,
             provider: account.provider,
           });
 
-          token.id = dbuser._id.toString();
-          token.role = dbuser?.role;
-          token.email = dbuser?.email;
-          token.provider = dbuser?.provider;
-          token.image = dbuser?.image || "";
-          token.isActive = dbuser?.isActive !== false;
-          token.isSuspended = dbuser?.isSuspended === true;
+          if (dbuser) {
+            token.id = dbuser._id.toString();
+            token.role = dbuser.role;
+            token.email = dbuser.email;
+            token.provider = dbuser.provider;
+            token.image = dbuser.image || "";
+            token.isActive = dbuser.isActive !== false;
+            token.isSuspended = dbuser.isSuspended === true;
+          }
         } else {
           token.id = user?.id;
           token.role = user?.role;
@@ -92,6 +109,7 @@ export const authOptions = {
           token.isSuspended = user?.isSuspended === true;
         }
       }
+
       return token;
     },
   },

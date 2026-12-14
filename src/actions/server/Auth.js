@@ -5,7 +5,7 @@ import { ObjectId } from "mongodb";
 import { getServerSession } from "next-auth";
 import { collections, dbConnect } from "@/lib/dbConnect";
 
-// Get current Admin or Super Admin from database
+// Get current Admin or Super Admin
 const getCurrentAdmin = async () => {
   const { authOptions } = await import("@/lib/authOptions");
   const session = await getServerSession(authOptions);
@@ -84,6 +84,8 @@ export async function PostUser(payload) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    const currentDate = new Date();
+
     const newUser = {
       provider: "credentials",
       name,
@@ -92,7 +94,8 @@ export async function PostUser(payload) {
       role: "user",
       isActive: true,
       isSuspended: false,
-      createdAt: new Date(),
+      createdAt: currentDate,
+      updatedAt: currentDate,
     };
 
     const result = await userCollection.insertOne(newUser);
@@ -183,7 +186,17 @@ export async function getAllUsers() {
       users: users.map((user) => ({
         ...user,
         _id: user._id.toString(),
+
         image: user.image || "",
+
+        createdAt: user.createdAt
+          ? new Date(user.createdAt).toISOString()
+          : null,
+
+        updatedAt: user.updatedAt
+          ? new Date(user.updatedAt).toISOString()
+          : null,
+
         isActive: user.isActive !== false,
         isSuspended: user.isSuspended === true,
       })),
