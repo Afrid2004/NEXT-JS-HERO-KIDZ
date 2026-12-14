@@ -33,7 +33,7 @@ export const metadata = {
 const ProductsPage = () => {
   return (
     <div>
-      <div className="py-10">
+      <div className="py-10 container">
         <h1 className="text-3xl font-bold text-secondary mb-3">All Products</h1>
         <Suspense fallback={<ProductCardSkeleton />}>
           <Products></Products>

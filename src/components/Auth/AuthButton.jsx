@@ -1,5 +1,6 @@
 "use client";
-import { signOut, useSession } from "next-auth/react";
+
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import React from "react";
 import { MdLogin } from "react-icons/md";
@@ -9,14 +10,7 @@ const AuthButton = () => {
 
   return (
     <div>
-      {session.status === "authenticated" ? (
-        <button
-          onClick={() => signOut()}
-          className="btn btn-secondary btn-outline btn-sm md:btn-md"
-        >
-          Logout
-        </button>
-      ) : (
+      {session.status !== "authenticated" && (
         <Link href="/login">
           <button className="btn btn-primary btn-outline btn-sm md:btn-md">
             <span className="hidden sm:block">Login</span>

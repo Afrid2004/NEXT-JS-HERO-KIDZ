@@ -11,6 +11,7 @@ const Logo = () => {
             src={"/assets/logo.png"}
             width={50}
             height={50}
+            unoptimized
             alt="hero-kidz-logo"
           />
           <h2 className="text-2xl font-bold uppercase">

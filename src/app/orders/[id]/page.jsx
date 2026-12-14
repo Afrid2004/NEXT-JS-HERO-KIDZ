@@ -155,6 +155,7 @@ const OrderDetailsPage = async ({ params }) => {
                           src={item.image}
                           alt={item.title || "Product"}
                           width={120}
+                          unoptimized
                           height={120}
                           className="object-contain w-full h-full p-2"
                         />

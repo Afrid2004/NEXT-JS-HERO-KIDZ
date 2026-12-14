@@ -13,6 +13,7 @@ const LoginPage = () => {
                 src={"/assets/logo.png"}
                 alt="Hero Kidz"
                 width={180}
+                unoptimized
                 height={180}
               />
             </div>

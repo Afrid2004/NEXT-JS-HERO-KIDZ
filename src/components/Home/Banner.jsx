@@ -31,6 +31,7 @@ const Banner = () => {
                 width={700}
                 height={700}
                 alt="kids-bg"
+                unoptimized
               />
             </div>
           </div>

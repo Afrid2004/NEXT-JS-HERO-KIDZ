@@ -16,6 +16,7 @@ const RegisterPage = () => {
                 alt="Hero Kidz"
                 width={180}
                 height={180}
+                unoptimized
               />
             </div>
 

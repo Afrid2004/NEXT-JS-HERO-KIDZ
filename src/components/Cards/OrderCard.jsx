@@ -42,6 +42,7 @@ const OrderCard = ({ order }) => {
                 src={firstItem.image}
                 alt={firstItem.title || "Product"}
                 width={90}
+                unoptimized
                 height={90}
                 className="object-contain w-full h-full group-hover:scale-105 transition-transform duration-300"
               />

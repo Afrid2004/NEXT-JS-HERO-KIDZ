@@ -17,6 +17,7 @@ const ProductCard = ({ product }) => {
         <Image
           src={image}
           alt={title}
+          unoptimized
           width={500}
           height={500}
           className="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-500"

@@ -48,13 +48,21 @@ export const handleAddToCart = async (productId) => {
 export const getCartByUserId = async () => {
   const session = (await getServerSession(authOptions)) || {};
   const user = session?.user;
-  const cartsCollection = await dbConnect(collections.CARTS);
+
   if (!user) return [];
+
+  const cartsCollection = await dbConnect(collections.CARTS);
+
   const query = {
     userId: session.id,
   };
-  const product = await cartsCollection.find(query).toArray();
-  return product;
+
+  const products = await cartsCollection.find(query).toArray();
+
+  return products.map((product) => ({
+    ...product,
+    _id: product._id.toString(),
+  }));
 };
 
 // delete cart

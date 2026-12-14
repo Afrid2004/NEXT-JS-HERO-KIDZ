@@ -80,6 +80,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
               src={"/assets/logo.png"}
               width={50}
               height={50}
+              unoptimized
               alt="hero-kidz-logo"
             />
 

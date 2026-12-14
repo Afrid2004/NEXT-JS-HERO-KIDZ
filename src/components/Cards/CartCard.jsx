@@ -94,6 +94,7 @@ const CartCard = ({ cart, updateQuentity, removeItem }) => {
           <Image
             src={cart.image}
             alt={cart.title}
+            unoptimized
             width={140}
             height={140}
             className="object-contain w-full h-full p-2 rounded-2xl"

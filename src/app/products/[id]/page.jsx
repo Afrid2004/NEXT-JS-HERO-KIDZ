@@ -112,6 +112,7 @@ const ProductDetailsPage = async ({ params }) => {
               src={product.image}
               alt={product.title}
               width={700}
+              unoptimized
               height={700}
               className="rounded-2xl w-full object-cover"
             />
@@ -128,6 +129,7 @@ const ProductDetailsPage = async ({ params }) => {
                   src={product.image}
                   alt={product.title}
                   width={120}
+                  unoptimized
                   height={120}
                   className="w-full h-full object-cover"
                 />
