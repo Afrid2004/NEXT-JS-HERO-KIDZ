@@ -12,12 +12,28 @@ export const getAllProducts = async () => {
   return products.map((product) => ({
     ...product,
     _id: product._id.toString(),
+    isActive: product.isActive !== false,
+  }));
+};
+
+// get active products
+export const getActiveProducts = async () => {
+  const productCollection = await dbConnect(collections.PRODUCTS);
+
+  const products = await productCollection
+    .find({ isActive: { $ne: false } })
+    .sort({ _id: -1 })
+    .toArray();
+
+  return products.map((product) => ({
+    ...product,
+    _id: product._id.toString(),
   }));
 };
 
 // get single product
 export const getSingleProduct = async (id) => {
-  if (id.length != 24) {
+  if (!id || id.length !== 24 || !ObjectId.isValid(id)) {
     return {};
   }
 
@@ -32,7 +48,34 @@ export const getSingleProduct = async (id) => {
     return {};
   }
 
-  return { ...result, _id: result._id.toString() };
+  return {
+    ...result,
+    _id: result._id.toString(),
+    isActive: result.isActive !== false,
+  };
+};
+
+// get single active product
+export const getSingleActiveProduct = async (id) => {
+  if (!id || id.length !== 24 || !ObjectId.isValid(id)) {
+    return {};
+  }
+
+  const productCollection = await dbConnect(collections.PRODUCTS);
+
+  const result = await productCollection.findOne({
+    _id: new ObjectId(id),
+    isActive: { $ne: false },
+  });
+
+  if (!result) {
+    return {};
+  }
+
+  return {
+    ...result,
+    _id: result._id.toString(),
+  };
 };
 
 // add product
@@ -51,6 +94,8 @@ export const addProduct = async (productData) => {
       color: productData.color || [],
       info: productData.info || [],
       qna: productData.qna || [],
+
+      isActive: productData.isActive !== false,
 
       reviews: 0,
       sold: 0,
@@ -76,7 +121,7 @@ export const addProduct = async (productData) => {
 // update product
 export const updateProduct = async (id, productData) => {
   try {
-    if (id.length !== 24) {
+    if (!id || id.length !== 24 || !ObjectId.isValid(id)) {
       return { success: false, message: "Invalid product ID." };
     }
 
@@ -93,9 +138,10 @@ export const updateProduct = async (id, productData) => {
       color: productData.color || [],
       info: productData.info || [],
       qna: productData.qna || [],
+
+      isActive: productData.isActive !== false,
     };
 
-    // Keep existing reviews, sold and ratings
     delete updatedProduct.reviews;
     delete updatedProduct.sold;
     delete updatedProduct.ratings;
@@ -123,7 +169,7 @@ export const updateProduct = async (id, productData) => {
 // delete product
 export const deleteProduct = async (id) => {
   try {
-    if (id.length !== 24) {
+    if (!id || id.length !== 24 || !ObjectId.isValid(id)) {
       return { success: false, message: "Invalid product ID." };
     }
 

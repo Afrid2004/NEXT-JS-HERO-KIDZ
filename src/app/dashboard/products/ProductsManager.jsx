@@ -23,6 +23,8 @@ import {
   FiSave,
   FiList,
   FiChevronDown,
+  FiToggleLeft,
+  FiToggleRight,
 } from "react-icons/fi";
 
 import {
@@ -77,6 +79,7 @@ const EMPTY_FORM = {
   description: "",
   info: [],
   qna: [],
+  isActive: true,
 };
 
 export default function ProductsManager({ initialProducts }) {
@@ -93,7 +96,6 @@ export default function ProductsManager({ initialProducts }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Input change
   const handleInput = (e) => {
     const { name, value } = e.target;
 
@@ -103,7 +105,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Reset form
   const closeModal = () => {
     if (loading) return;
 
@@ -115,7 +116,6 @@ export default function ProductsManager({ initialProducts }) {
     setForm({ ...EMPTY_FORM });
   };
 
-  // Add Modal
   const openAddModal = () => {
     setSelectedProduct(null);
     setForm({ ...EMPTY_FORM });
@@ -125,7 +125,6 @@ export default function ProductsManager({ initialProducts }) {
     setModal("add");
   };
 
-  // Edit Modal
   const openEditModal = (product) => {
     setSelectedProduct(product);
 
@@ -145,6 +144,7 @@ export default function ProductsManager({ initialProducts }) {
             answer: item.answer || "",
           }))
         : [],
+      isActive: product.isActive !== false,
     });
 
     setPreview(product.image || "");
@@ -153,7 +153,6 @@ export default function ProductsManager({ initialProducts }) {
     setModal("edit");
   };
 
-  // Add size or color
   const handleVariation = (field, value) => {
     if (!value) return;
 
@@ -165,7 +164,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Remove size or color
   const removeVariation = (field, value) => {
     setForm((prev) => ({
       ...prev,
@@ -173,7 +171,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Add product information
   const addInfo = () => {
     setForm((prev) => ({
       ...prev,
@@ -181,7 +178,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Update product information
   const updateInfo = (index, value) => {
     setForm((prev) => ({
       ...prev,
@@ -189,7 +185,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Remove product information
   const removeInfo = (index) => {
     setForm((prev) => ({
       ...prev,
@@ -197,7 +192,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Add question and answer
   const addQuestion = () => {
     setForm((prev) => ({
       ...prev,
@@ -205,7 +199,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Update question or answer
   const updateQna = (index, field, value) => {
     setForm((prev) => ({
       ...prev,
@@ -215,7 +208,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Remove question and answer
   const removeQuestion = (index) => {
     setForm((prev) => ({
       ...prev,
@@ -223,7 +215,6 @@ export default function ProductsManager({ initialProducts }) {
     }));
   };
 
-  // Image select
   const handleImage = (e) => {
     const file = e.target.files[0];
 
@@ -239,7 +230,6 @@ export default function ProductsManager({ initialProducts }) {
     }
   };
 
-  // Add / Update Product
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -249,7 +239,6 @@ export default function ProductsManager({ initialProducts }) {
     try {
       let imageUrl = form.image || selectedProduct?.image || "";
 
-      // Upload image
       if (imageFile) {
         const formData = new FormData();
         formData.append("image", imageFile);
@@ -272,7 +261,6 @@ export default function ProductsManager({ initialProducts }) {
         throw new Error("Please select a product image.");
       }
 
-      // Product data
       const productData = {
         title: form.title.trim(),
         bangla: form.bangla.trim(),
@@ -289,6 +277,7 @@ export default function ProductsManager({ initialProducts }) {
             answer: item.answer.trim(),
           }))
           .filter((item) => item.question && item.answer),
+        isActive: form.isActive,
       };
 
       let result;
@@ -326,7 +315,6 @@ export default function ProductsManager({ initialProducts }) {
     }
   };
 
-  // Delete Product
   const handleDelete = async () => {
     const confirm = await Swal.fire({
       title: "Are you sure?",
@@ -372,7 +360,6 @@ export default function ProductsManager({ initialProducts }) {
     }
   };
 
-  // Search
   const filteredProducts = products.filter((product) => {
     const searchText = search.toLowerCase();
 
@@ -382,7 +369,6 @@ export default function ProductsManager({ initialProducts }) {
     );
   });
 
-  // Common styles
   const inputClass =
     "w-full h-11 px-4 rounded-lg border border-base-300 bg-base-100 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
@@ -392,7 +378,6 @@ export default function ProductsManager({ initialProducts }) {
   const selectClass =
     "w-full h-11 appearance-none px-4 pr-10 rounded-lg border border-base-300 bg-base-100 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
-  // Section heading
   const SectionHeading = ({ icon: Icon, title, description }) => (
     <div className="flex items-start gap-3 border-b border-base-200 pb-3 mb-5">
       <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -406,7 +391,6 @@ export default function ProductsManager({ initialProducts }) {
     </div>
   );
 
-  // Form label
   const FieldLabel = ({ children, required }) => (
     <label className="block text-sm font-medium mb-2">
       {children}
@@ -414,7 +398,6 @@ export default function ProductsManager({ initialProducts }) {
     </label>
   );
 
-  // Variation dropdown
   const VariationSelect = ({ label, field, options }) => {
     const selectedValues = form[field];
 
@@ -459,7 +442,7 @@ export default function ProductsManager({ initialProducts }) {
                 <button
                   type="button"
                   onClick={() => removeVariation(field, item)}
-                  className="hover:text-error transition"
+                  className="hover:text-error transition cursor-pointer"
                   title={`Remove ${item}`}
                 >
                   <FiX size={14} />
@@ -478,7 +461,6 @@ export default function ProductsManager({ initialProducts }) {
 
   return (
     <div className="space-y-6 font-['Anek_Bangla']">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-base-content/50 mb-1">
@@ -495,14 +477,13 @@ export default function ProductsManager({ initialProducts }) {
 
         <button
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-content text-sm font-semibold hover:opacity-90 transition"
+          className="inline-flex cursor-pointer items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-content text-sm font-semibold hover:opacity-90 transition"
         >
           <FiPlus size={17} />
           Add Product
         </button>
       </div>
 
-      {/* Products Table */}
       <div className="bg-base-100 border border-base-300 rounded-xl overflow-hidden">
         <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-base-200">
           <div>
@@ -536,6 +517,7 @@ export default function ProductsManager({ initialProducts }) {
                 <th className="text-left font-semibold px-5 py-4">Product</th>
                 <th className="text-left font-semibold px-5 py-4">Price</th>
                 <th className="text-left font-semibold px-5 py-4">Discount</th>
+                <th className="text-left font-semibold px-5 py-4">Status</th>
                 <th className="text-right font-semibold px-5 py-4">Actions</th>
               </tr>
             </thead>
@@ -581,6 +563,18 @@ export default function ProductsManager({ initialProducts }) {
                   </td>
 
                   <td className="px-5 py-4">
+                    <span
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                        product.isActive !== false
+                          ? "bg-success/10 text-success"
+                          : "bg-error/10 text-error"
+                      }`}
+                    >
+                      {product.isActive !== false ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+
+                  <td className="px-5 py-4">
                     <div className="flex justify-end items-center gap-1.5">
                       <button
                         onClick={() => {
@@ -588,7 +582,7 @@ export default function ProductsManager({ initialProducts }) {
                           setModal("view");
                         }}
                         title="View"
-                        className="w-9 h-9 rounded-lg flex items-center justify-center text-info hover:bg-info/10 transition"
+                        className="w-9 cursor-pointer h-9 rounded-lg flex items-center justify-center text-info hover:bg-info/10 transition"
                       >
                         <FiEye size={17} />
                       </button>
@@ -596,7 +590,7 @@ export default function ProductsManager({ initialProducts }) {
                       <button
                         onClick={() => openEditModal(product)}
                         title="Edit"
-                        className="w-9 h-9 rounded-lg flex items-center justify-center text-base-content/60 hover:text-primary hover:bg-primary/10 transition"
+                        className="w-9 h-9 cursor-pointer rounded-lg flex items-center justify-center text-base-content/60 hover:text-primary hover:bg-primary/10 transition"
                       >
                         <FiEdit2 size={16} />
                       </button>
@@ -608,7 +602,7 @@ export default function ProductsManager({ initialProducts }) {
                           setModal("delete");
                         }}
                         title="Delete"
-                        className="w-9 h-9 rounded-lg flex items-center justify-center text-error hover:bg-error/10 transition"
+                        className="w-9 h-9 cursor-pointer rounded-lg flex items-center justify-center text-error hover:bg-error/10 transition"
                       >
                         <FiTrash2 size={16} />
                       </button>
@@ -638,7 +632,6 @@ export default function ProductsManager({ initialProducts }) {
         </div>
       </div>
 
-      {/* Add / Edit Modal */}
       {(modal === "add" || modal === "edit") && (
         <div
           className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5"
@@ -647,7 +640,6 @@ export default function ProductsManager({ initialProducts }) {
           }}
         >
           <div className="bg-base-100 w-full max-w-3xl max-h-[95vh] rounded-2xl overflow-hidden flex flex-col border border-base-300 shadow-2xl">
-            {/* Modal Header */}
             <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-base-200 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
@@ -675,19 +667,17 @@ export default function ProductsManager({ initialProducts }) {
                 type="button"
                 onClick={closeModal}
                 disabled={loading}
-                className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-base-200 transition"
+                className="w-9 h-9 cursor-pointer rounded-lg flex items-center justify-center hover:bg-base-200 transition"
               >
                 <FiX size={20} />
               </button>
             </div>
 
-            {/* Modal Form */}
             <form
               onSubmit={handleSubmit}
               className="flex-1 min-h-0 flex flex-col"
             >
               <div className="overflow-y-auto p-5 sm:p-7 space-y-8">
-                {/* Basic Information */}
                 <section>
                   <SectionHeading
                     icon={FiPackage}
@@ -723,7 +713,6 @@ export default function ProductsManager({ initialProducts }) {
                   </div>
                 </section>
 
-                {/* Product Image */}
                 <section>
                   <SectionHeading
                     icon={FiImage}
@@ -781,7 +770,6 @@ export default function ProductsManager({ initialProducts }) {
                   </div>
                 </section>
 
-                {/* Pricing */}
                 <section>
                   <SectionHeading
                     icon={FiDollarSign}
@@ -822,7 +810,6 @@ export default function ProductsManager({ initialProducts }) {
                   </div>
                 </section>
 
-                {/* Variations */}
                 <section>
                   <SectionHeading
                     icon={FiTag}
@@ -845,7 +832,6 @@ export default function ProductsManager({ initialProducts }) {
                   </div>
                 </section>
 
-                {/* Description */}
                 <section>
                   <SectionHeading
                     icon={FiInfo}
@@ -863,7 +849,6 @@ export default function ProductsManager({ initialProducts }) {
                   />
                 </section>
 
-                {/* Product Information */}
                 <section>
                   <SectionHeading
                     icon={FiList}
@@ -888,7 +873,7 @@ export default function ProductsManager({ initialProducts }) {
                           type="button"
                           onClick={() => removeInfo(index)}
                           title="Remove information"
-                          className="w-10 h-10 shrink-0 rounded-lg border border-error/20 text-error hover:bg-error/10 flex items-center justify-center transition"
+                          className="w-10 h-10 cursor-pointer shrink-0 rounded-lg border border-error/20 text-error hover:bg-error/10 flex items-center justify-center transition"
                         >
                           <FiTrash2 size={16} />
                         </button>
@@ -898,7 +883,7 @@ export default function ProductsManager({ initialProducts }) {
                     <button
                       type="button"
                       onClick={addInfo}
-                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/10 transition"
+                      className="inline-flex cursor-pointer items-center gap-2 h-10 px-4 rounded-lg border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/10 transition"
                     >
                       <FiPlus size={16} />
                       Add Information
@@ -906,7 +891,6 @@ export default function ProductsManager({ initialProducts }) {
                   </div>
                 </section>
 
-                {/* Questions and Answers */}
                 <section>
                   <SectionHeading
                     icon={FiHelpCircle}
@@ -928,7 +912,7 @@ export default function ProductsManager({ initialProducts }) {
                           <button
                             type="button"
                             onClick={() => removeQuestion(index)}
-                            className="inline-flex items-center gap-1.5 text-xs text-error hover:bg-error/10 px-2.5 py-1.5 rounded-lg transition"
+                            className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-error hover:bg-error/10 px-2.5 py-1.5 rounded-lg transition"
                           >
                             <FiTrash2 size={14} />
                             Remove
@@ -972,7 +956,7 @@ export default function ProductsManager({ initialProducts }) {
                     <button
                       type="button"
                       onClick={addQuestion}
-                      className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/10 transition"
+                      className="inline-flex cursor-pointer items-center gap-2 h-10 px-4 rounded-lg border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/10 transition"
                     >
                       <FiPlus size={16} />
                       Add Question
@@ -980,7 +964,40 @@ export default function ProductsManager({ initialProducts }) {
                   </div>
                 </section>
 
-                {/* Existing Stats */}
+                <section>
+                  <SectionHeading
+                    icon={FiToggleRight}
+                    title="Product Status"
+                    description="Control product visibility on your public website."
+                  />
+
+                  <label className="flex items-center justify-between gap-4 p-4 rounded-xl border border-base-300 cursor-pointer hover:bg-base-200/30 transition">
+                    <div>
+                      <p className="font-semibold text-sm">
+                        {form.isActive ? "Active Product" : "Inactive Product"}
+                      </p>
+
+                      <p className="text-xs text-base-content/50 mt-1">
+                        {form.isActive
+                          ? "This product will be visible on your website."
+                          : "This product will be hidden from your website."}
+                      </p>
+                    </div>
+
+                    <input
+                      type="checkbox"
+                      checked={form.isActive}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          isActive: e.target.checked,
+                        }))
+                      }
+                      className="toggle toggle-primary"
+                    />
+                  </label>
+                </section>
+
                 {modal === "edit" && (
                   <section>
                     <SectionHeading
@@ -1017,7 +1034,6 @@ export default function ProductsManager({ initialProducts }) {
                   </section>
                 )}
 
-                {/* Error */}
                 {error && (
                   <div className="flex items-start gap-2 p-3 rounded-lg bg-error/10 text-error text-sm">
                     <FiAlertCircle size={18} className="shrink-0 mt-0.5" />
@@ -1026,7 +1042,6 @@ export default function ProductsManager({ initialProducts }) {
                 )}
               </div>
 
-              {/* Modal Footer */}
               <div className="px-5 sm:px-7 py-4 border-t border-base-200 flex items-center justify-between gap-3 shrink-0 bg-base-100">
                 <p className="text-xs text-base-content/40 hidden sm:block">
                   * Required fields
@@ -1037,7 +1052,7 @@ export default function ProductsManager({ initialProducts }) {
                     type="button"
                     onClick={closeModal}
                     disabled={loading}
-                    className="h-10 px-4 rounded-lg border border-base-300 text-sm font-medium hover:bg-base-200 transition disabled:opacity-50"
+                    className="h-10 px-4 cursor-pointer rounded-lg border border-base-300 text-sm font-medium hover:bg-base-200 transition disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1045,7 +1060,7 @@ export default function ProductsManager({ initialProducts }) {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="h-10 px-5 rounded-lg bg-primary text-primary-content text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition disabled:opacity-60"
+                    className="h-10 cursor-pointer px-5 rounded-lg bg-primary text-primary-content text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition disabled:opacity-60"
                   >
                     {loading ? (
                       <span className="loading loading-spinner loading-xs" />
@@ -1066,7 +1081,6 @@ export default function ProductsManager({ initialProducts }) {
         </div>
       )}
 
-      {/* View Modal */}
       {modal === "view" && selectedProduct && (
         <div
           className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5"
@@ -1075,7 +1089,6 @@ export default function ProductsManager({ initialProducts }) {
           }}
         >
           <div className="bg-base-100 w-full max-w-3xl max-h-[95vh] rounded-2xl overflow-hidden flex flex-col border border-base-300 shadow-2xl">
-            {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-base-200">
               <div>
                 <h2 className="text-lg font-bold">Product Details</h2>
@@ -1086,15 +1099,13 @@ export default function ProductsManager({ initialProducts }) {
 
               <button
                 onClick={closeModal}
-                className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-base-200 transition"
+                className="w-9 h-9 cursor-pointer rounded-lg flex items-center justify-center hover:bg-base-200 transition"
               >
                 <FiX size={20} />
               </button>
             </div>
 
-            {/* Body */}
             <div className="overflow-y-auto p-5 sm:p-7 space-y-6">
-              {/* Product Top */}
               <div className="grid sm:grid-cols-[200px_1fr] gap-5">
                 <div className="h-48 sm:h-44 rounded-xl bg-base-200/50 border border-base-300 overflow-hidden">
                   <img
@@ -1105,9 +1116,23 @@ export default function ProductsManager({ initialProducts }) {
                 </div>
 
                 <div className="flex flex-col justify-center">
-                  <span className="text-xs text-primary font-semibold mb-2">
-                    PRODUCT
-                  </span>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs text-primary font-semibold">
+                      PRODUCT
+                    </span>
+
+                    <span
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                        selectedProduct.isActive !== false
+                          ? "bg-success/10 text-success"
+                          : "bg-error/10 text-error"
+                      }`}
+                    >
+                      {selectedProduct.isActive !== false
+                        ? "Active"
+                        : "Inactive"}
+                    </span>
+                  </div>
 
                   <h3 className="text-xl font-bold">{selectedProduct.title}</h3>
 
@@ -1127,7 +1152,6 @@ export default function ProductsManager({ initialProducts }) {
                 </div>
               </div>
 
-              {/* Stats */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl border border-base-300">
                   <FiMessageSquare className="text-primary mb-2" />
@@ -1154,7 +1178,6 @@ export default function ProductsManager({ initialProducts }) {
                 </div>
               </div>
 
-              {/* Sizes and Colors */}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="border border-base-300 rounded-xl p-4">
                   <p className="text-sm font-semibold mb-3">Available Sizes</p>
@@ -1195,7 +1218,6 @@ export default function ProductsManager({ initialProducts }) {
                 </div>
               </div>
 
-              {/* Description */}
               <div className="border border-base-300 rounded-xl p-4">
                 <h3 className="font-semibold mb-3">Description</h3>
 
@@ -1204,7 +1226,6 @@ export default function ProductsManager({ initialProducts }) {
                 </p>
               </div>
 
-              {/* Product Information */}
               <div className="border border-base-300 rounded-xl p-4">
                 <h3 className="font-semibold mb-3">Product Information</h3>
 
@@ -1227,7 +1248,6 @@ export default function ProductsManager({ initialProducts }) {
                 )}
               </div>
 
-              {/* QNA */}
               <div className="border border-base-300 rounded-xl p-4">
                 <h3 className="font-semibold mb-4">Questions & Answers</h3>
 
@@ -1257,18 +1277,17 @@ export default function ProductsManager({ initialProducts }) {
               </div>
             </div>
 
-            {/* Footer */}
             <div className="p-4 border-t border-base-200 flex justify-end gap-2 shrink-0">
               <button
                 onClick={closeModal}
-                className="h-10 px-4 rounded-lg border border-base-300 text-sm hover:bg-base-200 transition"
+                className="h-10 cursor-pointer px-4 rounded-lg border border-base-300 text-sm hover:bg-base-200 transition"
               >
                 Close
               </button>
 
               <button
                 onClick={() => openEditModal(selectedProduct)}
-                className="h-10 px-4 rounded-lg bg-primary text-primary-content text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition"
+                className="h-10 cursor-pointer px-4 rounded-lg bg-primary text-primary-content text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition"
               >
                 <FiEdit2 size={15} />
                 Edit Product
@@ -1278,7 +1297,6 @@ export default function ProductsManager({ initialProducts }) {
         </div>
       )}
 
-      {/* Delete Modal */}
       {modal === "delete" && selectedProduct && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-base-100 w-full max-w-md rounded-2xl border border-base-300 shadow-2xl overflow-hidden">
@@ -1309,7 +1327,7 @@ export default function ProductsManager({ initialProducts }) {
               <button
                 onClick={closeModal}
                 disabled={loading}
-                className="flex-1 h-10 rounded-lg border border-base-300 text-sm font-medium hover:bg-base-200 transition"
+                className="flex-1 cursor-pointer h-10 rounded-lg border border-base-300 text-sm font-medium hover:bg-base-200 transition"
               >
                 Cancel
               </button>
@@ -1317,7 +1335,7 @@ export default function ProductsManager({ initialProducts }) {
               <button
                 onClick={handleDelete}
                 disabled={loading}
-                className="flex-1 h-10 rounded-lg bg-error text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition disabled:opacity-60"
+                className="flex-1 h-10 rounded-lg bg-error text-white text-sm font-semibold flex items-center justify-center cursor-pointer gap-2 hover:opacity-90 transition disabled:opacity-60"
               >
                 {loading ? (
                   <span className="loading loading-spinner loading-xs" />
