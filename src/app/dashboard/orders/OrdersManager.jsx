@@ -13,6 +13,14 @@ import {
   FiXCircle,
   FiFilter,
   FiChevronDown,
+  FiEye,
+  FiX,
+  FiUser,
+  FiPhone,
+  FiMapPin,
+  FiCreditCard,
+  FiCalendar,
+  FiFileText,
 } from "react-icons/fi";
 
 import { updateOrderStatus } from "@/actions/server/Order";
@@ -46,9 +54,19 @@ const formatDate = (date) => {
   if (!date) return "N/A";
 
   return new Date(date).toLocaleDateString("en-GB", {
-    day: "numeric",
+    day: "2-digit",
     month: "short",
     year: "numeric",
+  });
+};
+
+const formatTime = (date) => {
+  if (!date) return "N/A";
+
+  return new Date(date).toLocaleTimeString("en-BD", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
   });
 };
 
@@ -56,6 +74,10 @@ const formatStatus = (status) => {
   if (!status) return "Pending";
 
   return status.charAt(0).toUpperCase() + status.slice(1);
+};
+
+const formatPrice = (price) => {
+  return `৳${(Number(price) || 0).toLocaleString("en-BD")}`;
 };
 
 const getTotalItems = (items) => {
@@ -68,20 +90,8 @@ const getTotalItems = (items) => {
   return total;
 };
 
-const getCustomerImage = (order) => {
-  return (
-    order.userImage ||
-    order.profileImage ||
-    order.photoURL ||
-    order.avatar ||
-    order.user?.image ||
-    order.user?.photoURL ||
-    ""
-  );
-};
-
 const getInitials = (name) => {
-  if (!name) return "GU";
+  if (!name) return "U";
 
   const words = name.trim().split(/\s+/);
 
@@ -92,11 +102,314 @@ const getInitials = (name) => {
   return name.slice(0, 2).toUpperCase();
 };
 
+// Customer Avatar - No Profile Image
+function CustomerAvatar({ name }) {
+  return (
+    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 border border-base-300">
+      {getInitials(name)}
+    </div>
+  );
+}
+
+// Information Item
+function InfoItem({ icon: Icon, label, value }) {
+  return (
+    <div className="flex items-start gap-3 min-w-0">
+      <div className="w-9 h-9 rounded-lg bg-base-200 flex items-center justify-center shrink-0">
+        <Icon size={16} className="text-base-content/60" />
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-xs text-base-content/50 mb-1">{label}</p>
+        <p className="text-sm font-semibold break-words">{value || "N/A"}</p>
+      </div>
+    </div>
+  );
+}
+
+// Order Details Modal
+function OrderDetailsModal({ order, onClose }) {
+  if (!order) return null;
+
+  const items = order.items || [];
+  const totalItems = getTotalItems(items);
+  const currentStatus = order.status || "pending";
+  const StatusIcon = STATUS_ICONS[currentStatus] || FiPackage;
+
+  const fullAddress = [order.address, order.city, order.postal, order.country]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5"
+      onClick={onClose}
+    >
+      <div
+        className="bg-base-100 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-xl overflow-hidden flex flex-col font-['Anek_Bangla']"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
+        <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-base-300">
+          <div>
+            <h2 className="text-xl font-bold">Order Details</h2>
+
+            <p className="text-xs text-base-content/50 mt-1">
+              {order.trackingId || "N/A"}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-lg bg-base-200 hover:bg-base-300 flex items-center justify-center transition cursor-pointer"
+            aria-label="Close modal"
+          >
+            <FiX size={19} />
+          </button>
+        </div>
+
+        {/* Modal Content */}
+        <div className="overflow-y-auto p-5 sm:p-7 space-y-6">
+          {/* Order Status */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-base-200/50 border border-base-300 rounded-xl p-4">
+            <div>
+              <p className="text-xs text-base-content/50 mb-1">Tracking ID</p>
+
+              <p className="font-bold text-primary break-all">
+                {order.trackingId || "N/A"}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`badge gap-2 py-3 px-3 ${
+                  STATUS_STYLES[currentStatus] || "bg-base-200"
+                }`}
+              >
+                <StatusIcon size={14} />
+                {formatStatus(currentStatus)}
+              </span>
+
+              <span className="badge badge-outline py-3 px-3 uppercase">
+                {order.paymentMethod || "N/A"}
+              </span>
+            </div>
+          </div>
+
+          {/* Customer Information */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <FiUser className="text-primary" size={19} />
+              <h3 className="font-bold text-lg">Customer Information</h3>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-5 border border-base-300 rounded-xl p-4 sm:p-5">
+              <InfoItem
+                icon={FiUser}
+                label="Customer Name"
+                value={order.username}
+              />
+
+              <InfoItem
+                icon={FiMail}
+                label="Email Address"
+                value={order.email}
+              />
+
+              <InfoItem
+                icon={FiPhone}
+                label="Phone Number"
+                value={order.phone}
+              />
+
+              <InfoItem
+                icon={FiCalendar}
+                label="Order Date"
+                value={`${formatDate(order.createdAt)} · ${formatTime(order.createdAt)}`}
+              />
+            </div>
+          </section>
+
+          {/* Shipping Information */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <FiMapPin className="text-primary" size={19} />
+              <h3 className="font-bold text-lg">Shipping Information</h3>
+            </div>
+
+            <div className="border border-base-300 rounded-xl p-4 sm:p-5 space-y-4">
+              <InfoItem
+                icon={FiMapPin}
+                label="Full Delivery Address"
+                value={fullAddress}
+              />
+
+              <div className="grid sm:grid-cols-2 gap-5">
+                <InfoItem icon={FiMapPin} label="City" value={order.city} />
+
+                <InfoItem
+                  icon={FiMapPin}
+                  label="Postal Code"
+                  value={order.postal}
+                />
+
+                <InfoItem
+                  icon={FiMapPin}
+                  label="Country"
+                  value={order.country}
+                />
+
+                <InfoItem
+                  icon={FiPhone}
+                  label="Contact Number"
+                  value={order.phone}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Ordered Products */}
+          <section>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2">
+                <FiPackage className="text-primary" size={19} />
+                <h3 className="font-bold text-lg">Ordered Products</h3>
+              </div>
+
+              <span className="text-xs text-base-content/50">
+                {totalItems} Total Items
+              </span>
+            </div>
+
+            <div className="border border-base-300 rounded-xl overflow-hidden">
+              {items.length > 0 ? (
+                <div className="divide-y divide-base-300">
+                  {items.map((item, index) => {
+                    const quantity = Number(item.quantity) || 0;
+                    const price = Number(item.price) || 0;
+
+                    return (
+                      <div
+                        key={item.productId?.toString() || index}
+                        className="flex items-center gap-3 sm:gap-4 p-4"
+                      >
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.title || "Product"}
+                            className="w-16 h-16 rounded-lg object-cover border border-base-300 bg-base-200 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 rounded-lg bg-base-200 flex items-center justify-center shrink-0">
+                            <FiPackage
+                              size={22}
+                              className="text-base-content/40"
+                            />
+                          </div>
+                        )}
+
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-sm line-clamp-2">
+                            {item.title || "Product"}
+                          </p>
+
+                          <p className="text-xs text-base-content/50 mt-1">
+                            {formatPrice(price)} × {quantity}
+                          </p>
+                        </div>
+
+                        <p className="font-bold text-primary whitespace-nowrap text-sm sm:text-base">
+                          {formatPrice(price * quantity)}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="p-5 text-sm text-base-content/50 text-center">
+                  No products found.
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* Payment & Summary */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <FiCreditCard className="text-primary" size={19} />
+              <h3 className="font-bold text-lg">Payment & Summary</h3>
+            </div>
+
+            <div className="border border-base-300 rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="text-base-content/60">Total Products</span>
+                <span className="font-semibold">{items.length}</span>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-base-content/60">Total Items</span>
+                <span className="font-semibold">{totalItems}</span>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-base-content/60">Shipping Charge</span>
+                <span className="font-semibold text-success">Free</span>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-base-content/60">Payment Method</span>
+                <span className="font-semibold uppercase">
+                  {order.paymentMethod || "N/A"}
+                </span>
+              </div>
+
+              <div className="border-t border-dashed border-base-300 pt-4 flex justify-between items-center gap-3">
+                <span className="font-bold">Grand Total</span>
+
+                <span className="text-xl sm:text-2xl font-extrabold text-primary whitespace-nowrap">
+                  {formatPrice(order.totalPrice)}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Additional Note */}
+          {order.note && (
+            <section>
+              <div className="flex items-center gap-2 mb-3">
+                <FiFileText className="text-primary" size={19} />
+                <h3 className="font-bold text-lg">Customer Note</h3>
+              </div>
+
+              <div className="bg-base-200/60 border border-base-300 rounded-xl p-4 text-sm">
+                {order.note}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        <div className="border-t border-base-300 px-5 sm:px-7 py-4 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-primary rounded-lg px-6"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function OrdersManager({ initialOrders }) {
   const [orders, setOrders] = useState(initialOrders || []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [loadingId, setLoadingId] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   // Confirm and update order status
   const handleStatusChange = async (orderId, newStatus) => {
@@ -146,6 +459,13 @@ export default function OrdersManager({ initialOrders }) {
         }),
       );
 
+      // Update selected modal order too
+      setSelectedOrder((prevOrder) =>
+        prevOrder?._id === orderId
+          ? { ...prevOrder, status: newStatus, updatedAt }
+          : prevOrder,
+      );
+
       Swal.fire({
         icon: "success",
         title: "Status Updated!",
@@ -171,7 +491,8 @@ export default function OrdersManager({ initialOrders }) {
     const matchesSearch =
       order.trackingId?.toLowerCase().includes(searchText) ||
       order.username?.toLowerCase().includes(searchText) ||
-      order.email?.toLowerCase().includes(searchText);
+      order.email?.toLowerCase().includes(searchText) ||
+      order.phone?.toLowerCase().includes(searchText);
 
     const matchesStatus =
       statusFilter === "all" || (order.status || "pending") === statusFilter;
@@ -228,7 +549,9 @@ export default function OrdersManager({ initialOrders }) {
             <button
               key={status}
               type="button"
-              onClick={() => setStatusFilter(status)}
+              onClick={() =>
+                setStatusFilter(statusFilter === status ? "all" : status)
+              }
               className={`text-left p-4 rounded-xl border transition cursor-pointer ${
                 statusFilter === status
                   ? "border-primary bg-primary/5"
@@ -272,7 +595,7 @@ export default function OrdersManager({ initialOrders }) {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search tracking ID, name..."
+                placeholder="Search ID, name, phone..."
                 className="w-full h-10 pl-9 pr-3 rounded-lg border border-base-300 bg-base-100 text-sm outline-none focus:border-primary"
               />
             </div>
@@ -317,6 +640,7 @@ export default function OrdersManager({ initialOrders }) {
                 <th className="text-left font-semibold px-5 py-4">Items</th>
                 <th className="text-left font-semibold px-5 py-4">Total</th>
                 <th className="text-left font-semibold px-5 py-4">Status</th>
+                <th className="text-left font-semibold px-5 py-4">Action</th>
               </tr>
             </thead>
 
@@ -325,7 +649,6 @@ export default function OrdersManager({ initialOrders }) {
                 const isUpdating = loadingId === order._id;
                 const currentStatus = order.status || "pending";
                 const firstItem = order.items?.[0];
-                const customerImage = getCustomerImage(order);
                 const customerName = order.username || "Guest User";
 
                 return (
@@ -376,17 +699,7 @@ export default function OrdersManager({ initialOrders }) {
                     {/* Customer Information */}
                     <td className="px-5 py-4 min-w-[220px]">
                       <div className="flex items-center gap-3">
-                        {customerImage ? (
-                          <img
-                            src={customerImage}
-                            alt={customerName}
-                            className="w-10 h-10 rounded-full object-cover border border-base-300 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0">
-                            {getInitials(customerName)}
-                          </div>
-                        )}
+                        <CustomerAvatar name={customerName} />
 
                         <div className="min-w-0">
                           <p className="font-semibold truncate">
@@ -413,7 +726,7 @@ export default function OrdersManager({ initialOrders }) {
 
                     {/* Total */}
                     <td className="px-5 py-4 font-semibold whitespace-nowrap">
-                      ৳{(Number(order.totalPrice) || 0).toLocaleString()}
+                      {formatPrice(order.totalPrice)}
                     </td>
 
                     {/* Update Status */}
@@ -431,7 +744,11 @@ export default function OrdersManager({ initialOrders }) {
                           }`}
                         >
                           {ORDER_STATUSES.map((status) => (
-                            <option key={status} value={status}>
+                            <option
+                              key={status}
+                              value={status}
+                              className="bg-white text-black"
+                            >
                               {formatStatus(status)}
                             </option>
                           ))}
@@ -446,6 +763,18 @@ export default function OrdersManager({ initialOrders }) {
                           />
                         )}
                       </div>
+                    </td>
+
+                    {/* View Order */}
+                    <td className="px-5 py-4">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(order)}
+                        className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition cursor-pointer text-xs font-semibold whitespace-nowrap"
+                      >
+                        <FiEye size={15} />
+                        View
+                      </button>
                     </td>
                   </tr>
                 );
@@ -475,6 +804,14 @@ export default function OrdersManager({ initialOrders }) {
           Showing {filteredOrders.length} of {orders.length} orders
         </div>
       </div>
+
+      {/* Order Details Modal */}
+      {selectedOrder && (
+        <OrderDetailsModal
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
     </div>
   );
 }

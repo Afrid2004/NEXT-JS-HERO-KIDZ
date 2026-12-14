@@ -29,19 +29,28 @@ export const authOptions = {
         email: user.email,
         provider: account.provider,
       });
+
       if (isExistUser) {
-        return true;
+        return (
+          isExistUser.isActive !== false && isExistUser.isSuspended !== true
+        );
       }
+
       const newUser = {
         provider: account.provider,
         name: user.name,
         email: user.email,
         image: user.image,
         role: "user",
+        isActive: true,
+        isSuspended: false,
+        createdAt: new Date(),
       };
+
       const result = await userCollection.insertOne(newUser);
       return result.acknowledged;
     },
+
     async session({ session, user, token }) {
       if (token) {
         session.role = token?.role;
@@ -50,9 +59,13 @@ export const authOptions = {
         session.id = token.id;
         session.user.role = token?.role;
         session.user.id = token?.id;
+        session.user.image = token?.image || "";
+        session.isActive = token?.isActive;
+        session.isSuspended = token?.isSuspended;
       }
       return session;
     },
+
     async jwt({ token, user, account, profile, isNewUser }) {
       if (user) {
         if (account.provider === "google") {
@@ -61,15 +74,22 @@ export const authOptions = {
             email: user.email,
             provider: account.provider,
           });
+
           token.id = dbuser._id.toString();
           token.role = dbuser?.role;
           token.email = dbuser?.email;
           token.provider = dbuser?.provider;
+          token.image = dbuser?.image || "";
+          token.isActive = dbuser?.isActive !== false;
+          token.isSuspended = dbuser?.isSuspended === true;
         } else {
           token.id = user?.id;
           token.role = user?.role;
           token.email = user?.email;
           token.provider = account?.provider;
+          token.image = user?.image || "";
+          token.isActive = user?.isActive !== false;
+          token.isSuspended = user?.isSuspended === true;
         }
       }
       return token;

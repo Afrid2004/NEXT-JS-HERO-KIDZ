@@ -10,7 +10,7 @@ const LoginPage = () => {
           <div className="hidden lg:flex flex-col items-center justify-center text-center space-y-5">
             <div className="bg-primary/10 rounded-full p-8">
               <Image
-                src="https://i.ibb.co.com/bgvsQT59/logo.png"
+                src={"/assets/logo.png"}
                 alt="Hero Kidz"
                 width={180}
                 height={180}

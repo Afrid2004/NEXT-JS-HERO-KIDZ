@@ -2,7 +2,7 @@ import React from "react";
 
 const OrderDetailsSkeleton = () => {
   return (
-    <div className="animate-pulse space-y-8 py-10">
+    <div className="animate-pulse space-y-8 py-10 container">
       {/* Header */}
       <div className="bg-base-100 border border-base-300 rounded-3xl p-8">
         <div className="flex flex-col lg:flex-row lg:justify-between gap-6">

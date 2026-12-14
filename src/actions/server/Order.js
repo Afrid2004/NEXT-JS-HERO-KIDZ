@@ -114,31 +114,68 @@ export const getSingleOrder = async (id) => {
   };
 };
 
+// Get All Orders with Customer Profile Images
 export const getAllOrders = async () => {
   const session = await getServerSession(authOptions);
 
-  if (!session?.user || session.role !== "admin") {
+  if (!session?.user || !["admin", "superadmin"].includes(session.role)) {
     return [];
   }
 
   const orderCollection = await dbConnect(collections.ORDERS);
+  const userCollection = await dbConnect(collections.USERS);
 
   const result = await orderCollection
     .find({})
     .sort({ createdAt: -1 })
     .toArray();
 
+  // Collect unique user IDs
+  const userIds = [
+    ...new Set(
+      result
+        .map((order) => order.userId)
+        .filter((id) => id && ObjectId.isValid(id))
+        .map((id) => id.toString()),
+    ),
+  ];
+
+  // Get customer profile images
+  const users = userIds.length
+    ? await userCollection
+        .find(
+          {
+            _id: {
+              $in: userIds.map((id) => new ObjectId(id)),
+            },
+          },
+          {
+            projection: {
+              image: 1,
+            },
+          },
+        )
+        .toArray()
+    : [];
+
+  // Map user ID with profile image
+  const userImageMap = new Map(
+    users.map((user) => [user._id.toString(), user.image || ""]),
+  );
+
   return result.map((order) => ({
     ...order,
     _id: order._id.toString(),
+    userImage: userImageMap.get(order.userId?.toString()) || "",
   }));
 };
 
+// Update Order Status
 export const updateOrderStatus = async (id, status) => {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session?.user || session.role !== "admin") {
+    if (!session?.user || !["admin", "superadmin"].includes(session.role)) {
       return { success: false, message: "Unauthorized access." };
     }
 

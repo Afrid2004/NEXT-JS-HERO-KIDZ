@@ -9,38 +9,55 @@ export async function proxy(req) {
     req,
     secret: process.env.NEXTAUTH_SECRET,
   });
+
   const reqPath = req.nextUrl.pathname;
   const isAuthorized = Boolean(token);
+
   const isPrivateRoute = privateRoutes.some((route) =>
-    req.nextUrl.pathname.startsWith(route),
+    reqPath.startsWith(route),
   );
+
   const isAuthRoute = authRoutes.some((route) => reqPath.startsWith(route));
-  // if user not logged in redirect to login
+
+  // Redirect guests to login
   if (!isAuthorized && isPrivateRoute) {
     return NextResponse.redirect(
       new URL(`/login?callbackUrl=${reqPath}`, req.url),
     );
   }
 
-  // if user logged in then redirect to home
+  // Block suspended or deactivated users
+  if (
+    isAuthorized &&
+    (token.isActive === false || token.isSuspended === true) &&
+    isPrivateRoute
+  ) {
+    return NextResponse.redirect(
+      new URL("/api/auth/signout?callbackUrl=/login", req.url),
+    );
+  }
+
+  // Redirect logged-in users away from login/register
   if (isAuthorized && isAuthRoute) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  // Admin only
+  // Admin and Super Admin only
   if (reqPath.startsWith("/dashboard")) {
-    if (!token) {
+    if (!isAuthorized) {
       return NextResponse.redirect(
         new URL(`/login?callbackUrl=${reqPath}`, req.url),
       );
     }
-    if (token.role !== "admin") {
+
+    if (!["admin", "superadmin"].includes(token.role)) {
       return NextResponse.redirect(new URL("/", req.url));
     }
   }
 
   return NextResponse.next();
 }
+
 export const config = {
   matcher: [
     "/login/:path*",
